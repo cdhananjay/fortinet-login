@@ -10,47 +10,45 @@ Login to a Fortinet Authentication portal with this bash script.
 
 ## Install
 
+Run this single command (Bash / Zsh):
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/cdhananjay/fortinet-login/master/install)
+```
+
+If you use `fish` or plain `sh`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/cdhananjay/fortinet-login/master/install -o /tmp/fortinet-install && bash /tmp/fortinet-install; rm -f /tmp/fortinet-install
+```
+
+Or, if you prefer to inspect it locally first:
+
 ```sh
 git clone https://github.com/cdhananjay/fortinet-login
 cd fortinet-login
-chmod +x fortinet-login
+./install
 ```
+
+The installer prompts for the command name you want to use along with your Fortinet portal username and password, then installs the generated script to `~/.local/bin/<command-name>` with owner-only permissions (`700`).
 
 ## Usage
 
 ```sh
-./fortinet-login
+<command-name>
 ```
 
-or
+The script checks connectivity against `http://connectivitycheck.gstatic.com/generate_204`. If already logged in, it exits immediately; otherwise it authenticates using the saved credentials.
 
-```sh
-bash fortinet-login
-```
+If `~/.local/bin` is not yet in your `PATH`, the installer will warn you and print the line to add to your shell config (e.g. `~/.bashrc` or `~/.zshrc`).
 
-The script checks connectivity against `http://connectivitycheck.gstatic.com/generate_204`. If already logged in, it exits immediately; otherwise it prompts for your username and password and authenticates.
-
-## Optional: install on your PATH
-
-```sh
-mkdir -p ~/.local/bin
-cp fortinet-login ~/.local/bin/
-```
-
-You can then run `fortinet-login` from anywhere (ensure `~/.local/bin` is in your `PATH`). 
 
 ## Uninstall
 
-Remove the copy installed on your PATH (if you ran the optional install):
+Remove the installed command:
 
 ```sh
-rm ~/.local/bin/fortinet-login
-```
-
-Then delete the project directory (run this from its parent):
-
-```sh
-rm -rf fortinet-login
+rm ~/.local/bin/<command-name>
 ```
 
 The script is self-contained and writes no config files, so no other cleanup is needed. 

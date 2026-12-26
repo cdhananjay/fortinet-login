@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+
+read -p "Enter the name you want this command to be called: " cmdname
+if [[ -z "$cmdname" || "$cmdname" == */* ]]; then
+  echo "Invalid command name. Use a non-empty name without '/'."
+  exit 1
+fi
+
+install_dir="$HOME/.local/bin"
+mkdir -p "$install_dir" || exit 1
+target="$install_dir/$cmdname"
+
+if [[ -e "$target" ]]; then
+  read -p "'$target' already exists. Overwrite? [y/N]: " overwrite
+  [[ "$overwrite" =~ ^[Yy]$ ]] || exit 1
+fi
+
+read -p "Enter fortinet portal username: " username
+read -sp "Enter fortinet portal password: " password
+echo
+read -sp "Confirm password: " cpassword
+echo
+
+if [[ "$cpassword" != "$password" ]]
+then
+  echo "Passwords don't match."
+  exit 1
+fi 
+
+(
+  umask 077
+  echo '#!/usr/bin/env bash'
+  printf 'username=%q\n' "$username"
+  printf 'password=%q\n' "$password"
+  cat <<'EOF'
+output=$(curl -s "http://connectivitycheck.gstatic.com/generate_204")
+
+if [ "$output" == "" ]
+then
+  echo "Already logged in."
+  exit 0
+fi
+
+len=0
+for ((i=59; i<${#output}; i++))
+do
+  if [ "${output:i:1}" = '"' ]
+  then
+    break
+  fi
+  len=$((len+1))
+done
+
+url=${output:59:len}
+html=$(curl -k -s $url)
+
+magic_start=-1
+for ((i=0; i<${#url}; i++))
+do
+  if [ "${url:i:1}" = '?' ]
+  then
+    magic_start=$((i+1))
+    break
+  fi
+done
+len=$((${#url} - $magic_start))
+magic=${url:magic_start:len}
+
+output=$(curl -s -X POST $url \
+  -d "4Tredir=
+http://connectivitycheck.gstatic.com/generate_204" \
+  -d "magic=$magic" \
+  -d "username=$username" \
+  -d "password=$password" -k)
+
+if [[ "$output" == *"keepalive"* ]]
+then
+    echo "Logged in."
+    exit 0
+else
+    echo "Logged in.. or maybe not.. idk."
+    exit 1
+fi
+EOF
+) > "$target" || exit 1
+
+chmod 700 "$target" || exit 1
+echo "Installed to $target."
+
+case ":$PATH:" in
+  *":$install_dir:"*) ;;
+  *)
+    echo "Warning: $install_dir is not in your PATH."
+    echo "Add this line to your shell config (e.g. ~/.bashrc or ~/.zshrc):"
+    echo "  export PATH=\"\$HOME/.local/bin:\$PATH\""
+    echo "Then restart your shell or run: source ~/.bashrc"
+    ;;
+esac
