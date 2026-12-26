@@ -8,7 +8,13 @@ Login to a Fortinet Authentication portal with this bash script.
 - `bash`
 - `curl`
 
-## Install
+## Install on Windows & macOS
+
+- **Switch to Linux:** Start your Linux journey at [labex.io/linuxjourney](https://labex.io/linuxjourney), then follow the Linux instructions below.
+- **Stay where you are:** Use WSL on Windows (macOS already ships with `bash` and `curl`, so the Linux steps may work as-is).
+- **Use a cross-platform alternative:** Try [c2-07/fortinet-auto-login](https://github.com/c2-07/fortinet-auto-login), which also supports session keepalive and Cloudflare WARP WireGuard connectivity.
+
+## Install on Linux
 
 Run this single command (Bash / Zsh):
 
