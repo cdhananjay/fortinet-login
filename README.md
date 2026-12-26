@@ -1,5 +1,5 @@
 
-# FORTINET-LOGIN
+# fortinet-login
 
 Login to a Fortinet Authentication portal with this bash script.
 
@@ -33,6 +33,8 @@ cd fortinet-login
 The installer prompts for the command name you want to use along with your Fortinet portal username and password, then installs the generated script to `~/.local/bin/<command-name>` with owner-only permissions (`700`).
 
 ## Usage
+
+![Usage](usage.gif)
 
 ```sh
 <command-name>
